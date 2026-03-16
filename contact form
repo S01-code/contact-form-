@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Details Form</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --card: #fffdf7;
+      --ink: #1a1510;
+      --ink-soft: #6b5f50;
+      --accent: #c0522a;
+      --accent-light: #f5e8e1;
+      --border: #ddd5c4;
+      --shadow: rgba(80, 50, 20, 0.1);
+      --radius: 4px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background-image:
+        radial-gradient(ellipse at 10% 20%, rgba(192,82,42,0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(192,82,42,0.05) 0%, transparent 50%);
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .form-header {
+      margin-bottom: 32px;
+    }
+
+    .form-header .label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .form-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .form-header p {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 40px;
+      box-shadow: 0 4px 30px var(--shadow);
+    }
+
+    /* --- Image Upload --- */
+    .avatar-upload {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      border: 2px dashed var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+    }
+
+    .avatar-preview:hover { transform: scale(1.04); border-color: var(--ink); }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-preview .placeholder-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .avatar-preview .placeholder-icon svg { opacity: 0.5; }
+
+    .avatar-info h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .avatar-info p {
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 300;
+      margin-bottom: 10px;
+    }
+
+    .btn-upload {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-upload:hover { background: var(--accent); color: white; }
+
+    #imageInput { display: none; }
+
+    /* --- Fields --- */
+    .fields { display: flex; flex-direction: column; gap: 18px; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .field input,
+    .field textarea {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(192,82,42,0.1);
+      background: white;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: #bbb0a0; }
+
+    .field textarea { resize: vertical; min-height: 90px; }
+
+    /* --- Actions --- */
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      padding: 11px 32px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-soft);
+    }
+    .btn-cancel:hover { border-color: var(--ink); color: var(--ink); background: var(--bg); }
+
+    .btn-ok {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 2px 12px rgba(192,82,42,0.25);
+    }
+    .btn-ok:hover { background: #a8431f; box-shadow: 0 4px 18px rgba(192,82,42,0.35); transform: translateY(-1px); }
+    .btn-ok:active { transform: translateY(0); }
+
+    /* --- Toast --- */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--ink);
+      color: white;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 14px 22px;
+      border-radius: 8px;
+      box-shadow: 0 6px 30px rgba(0,0,0,0.25);
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast .toast-icon { font-size: 16px; }
+
+    /* Validation */
+    .field input.invalid,
+    .field textarea.invalid {
+      border-color: #e05050;
+      box-shadow: 0 0 0 3px rgba(224,80,80,0.1);
+    }
+
+    .field-error {
+      font-size: 11px;
+      color: #e05050;
+      margin-top: -2px;
+      display: none;
+    }
+
+    .avatar-preview.invalid {
+      border-color: #e05050;
+      box-shadow: 0 0 0 3px rgba(224,80,80,0.1);
+    }
+
+    .avatar-err {
+      font-size: 11px;
+      color: #e05050;
+      display: none;
+      margin-top: 4px;
+    }
+
+    /* --- Validation Modal Overlay --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 21, 16, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 60px rgba(26,21,16,0.3);
+      transform: translateY(16px) scale(0.98);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      overflow: hidden;
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 22px 28px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-head-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-head-icon.error   { background: #fdecea; }
+    .modal-head-icon.success { background: #e8f5e9; }
+
+    .modal-head h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .modal-head p {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .modal-body {
+      padding: 20px 28px;
+    }
+
+    /* Checklist rows */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: background 0.2s;
+    }
+
+    .check-item.pass {
+      background: #f2faf2;
+      border-color: #c8e6c9;
+    }
+
+    .check-item.fail {
+      background: #fdf4f3;
+      border-color: #f5c6c2;
+    }
+
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .check-item.pass .check-icon { background: #4caf50; color: white; }
+    .check-item.fail .check-icon { background: #e05050; color: white; }
+
+    .check-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .check-text span {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-top: 1px;
+      display: block;
+    }
+
+    .modal-summary {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .modal-summary.has-errors {
+      background: #fdf4f3;
+      color: #c0392b;
+      border: 1px solid #f5c6c2;
+    }
+
+    .modal-summary.all-good {
+      background: #f2faf2;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+
+    .modal-footer {
+      padding: 16px 28px 22px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-footer .btn { padding: 10px 26px; font-size: 13px; }
+
+    /* Saved data panel */
+    .saved-panel {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 32px;
+      display: none;
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .saved-panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      color: var(--ink);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .saved-row {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .saved-row .key {
+      font-weight: 500;
+      min-width: 120px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding-top: 1px;
+    }
+
+    .saved-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      display: none;
+      margin-bottom: 14px;
+    }
+
+    /* --- Map section in saved panel --- */
+    .map-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .map-section-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    .map-frame-wrap {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 260px;
+      border: none;
+      display: block;
+    }
+
+    .map-open-link {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 9px 14px;
+      text-align: right;
+    }
+
+    .map-open-link a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .map-open-link a:hover { opacity: 0.75; }
+
+    /* --- Phone field with dial code --- */
+    .phone-wrap {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--bg);
+    }
+
+    .phone-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(192,82,42,0.1);
+      background: white;
+    }
+
+    .phone-wrap.invalid {
+      border-color: #e05050;
+      box-shadow: 0 0 0 3px rgba(224,80,80,0.1);
+    }
+
+    .phone-wrap select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--accent-light);
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 10px 8px 10px 10px;
+      outline: none;
+      cursor: pointer;
+      min-width: 100px;
+      max-width: 120px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b5f50'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-color: var(--accent-light);
+      padding-right: 24px;
+      flex-shrink: 0;
+    }
+
+    .phone-wrap input[type="tel"] {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      flex: 1;
+      padding: 10px 12px;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .phone-wrap input[type="tel"]::placeholder { color: #bbb0a0; }
+
+    /* Remove default invalid styles for individual elements inside phone-wrap */
+    .phone-wrap input.invalid { border: none; box-shadow: none; }
+
+    /* --- Country Code Table Card --- */
+    .cc-table-card {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px var(--shadow);
+    }
+
+    .cc-table-header {
+      padding: 20px 28px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cc-table-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .cc-table-header input {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      outline: none;
+      width: 190px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .cc-table-header input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(192,82,42,0.1);
+      background: white;
+    }
+
+    .cc-table-wrap {
+      max-height: 320px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    #ccTable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    #ccTable thead {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 1;
+    }
+
+    #ccTable th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #ccTable td {
+      padding: 9px 16px;
+      color: var(--ink);
+      border-bottom: 1px solid #ede8de;
+      vertical-align: middle;
+    }
+
+    #ccTable tbody tr:last-child td { border-bottom: none; }
+
+    #ccTable tbody tr:hover { background: var(--accent-light); cursor: pointer; }
+    #ccTable tbody tr:hover td { color: var(--accent); }
+
+    #ccTable td:nth-child(1) { color: var(--ink-soft); font-size: 11px; width: 40px; }
+    #ccTable td:nth-child(2) { font-size: 18px; width: 40px; }
+    #ccTable td:nth-child(4) { font-weight: 600; color: var(--accent); width: 70px; }
+
+    .no-results {
+      padding: 24px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    /* --- Phone limit popup --- */
+    .limit-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 21, 16, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .limit-popup-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .limit-popup {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 16px 50px rgba(26,21,16,0.25);
+      transform: scale(0.92) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .limit-popup-overlay.open .limit-popup {
+      transform: scale(1) translateY(0);
+    }
+
+    .limit-popup-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fdecea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 28px auto 14px;
+    }
+
+    .limit-popup h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      color: var(--ink);
+      margin-bottom: 8px;
+      padding: 0 24px;
+    }
+
+    .limit-popup p {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+      padding: 0 28px 20px;
+    }
+
+    .limit-popup p strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .limit-popup-footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 24px 20px; }
+      .field-row { grid-template-columns: 1fr; }
+      .form-header h1 { font-size: 28px; }
+      .cc-table-header { flex-direction: column; align-items: flex-start; }
+      .cc-table-header input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="form-header">
+    <div class="label">Profile Setup</div>
+    <h1>Your Details</h1>
+    <p>Fill in your contact information below.</p>
+  </div>
+
+  <div class="card">
+    <!-- Image Upload -->
+    <div class="avatar-upload">
+      <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('imageInput').click()" title="Click to upload photo">
+        <div class="placeholder-icon" id="placeholderIcon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c0522a" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+        <img id="avatarImg" alt="Profile photo"/>
+      </div>
+      <div class="avatar-info">
+        <h3>Profile Photo</h3>
+        <p>PNG, JPG, BMP or WebP · Max 5 MB</p>
+        <label class="btn-upload" for="imageInput">Choose Image</label>
+        <input type="file" id="imageInput" accept="image/png,image/jpeg,image/bmp,image/webp" onchange="previewImage(event)"/>
+        <div class="avatar-err" id="imageErr">A profile photo is required.</div>
+      </div>
+    </div>
+
+    <!-- Form Fields -->
+    <div class="fields">
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Amelia Thornton" autocomplete="off" />
+        <span class="field-error" id="nameErr">Please enter your full name.</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="phoneNumber">Contact Number</label>
+          <div class="phone-wrap">
+            <select id="dialCode" autocomplete="off" title="Select country code" onchange="updateDialCode()">
+              <!-- populated by JS -->
+            </select>
+            <input type="tel" id="phoneNumber" placeholder="10-digit number" autocomplete="off"
+              oninput="checkPhoneLimit(this)"
+              onblur="checkPhoneMinimum()" />
+          </div>
+          <span class="field-error" id="phoneErr">Enter a valid phone number.</span>
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="off" />
+          <span class="field-error" id="emailErr">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">Postal Address</label>
+        <textarea id="address" placeholder="Street, City, State, PIN / ZIP Code" autocomplete="off"></textarea>
+        <span class="field-error" id="addressErr">Please enter your postal address.</span>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="actions">
+      <button class="btn btn-cancel" onclick="handleCancel()">Cancel</button>
+      <button class="btn btn-ok" onclick="handleOK()">OK</button>
+    </div>
+  </div>
+
+  <!-- Saved Data Panel -->
+  <div class="saved-panel" id="savedPanel">
+    <h2>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c0522a" stroke-width="2">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+      Saved Details
+    </h2>
+    <img id="savedThumb" class="saved-thumb" alt="Saved profile photo"/>
+    <div class="saved-row"><span class="key">Name</span><span id="s-name">—</span></div>
+    <div class="saved-row"><span class="key">Phone</span><span id="s-phone">—</span></div>
+    <div class="saved-row"><span class="key">Email</span><span id="s-email">—</span></div>
+    <div class="saved-row"><span class="key">Address</span><span id="s-address">—</span></div>
+
+    <!-- Map section -->
+    <div class="map-section" id="mapSection">
+      <div class="map-section-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c0522a" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+        Location on Map
+      </div>
+      <div class="map-frame-wrap">
+        <iframe id="mapFrame" class="map-frame"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="">
+        </iframe>
+        <div class="map-open-link">
+          <a id="mapOpenLink" href="#" target="_blank" rel="noopener">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            Open in Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Country Code Reference Table -->
+  <div class="cc-table-card">
+    <div class="cc-table-header">
+      <div>
+        <div class="label">Reference</div>
+        <h2>Country Codes</h2>
+      </div>
+      <input type="text" id="ccSearch" placeholder="Search country…" autocomplete="off" oninput="filterTable(this.value)" />
+    </div>
+    <div class="cc-table-wrap">
+      <table id="ccTable">
+        <thead>
+          <tr><th>#</th><th>Flag</th><th>Country</th><th>Code</th></tr>
+        </thead>
+        <tbody id="ccTableBody">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Phone Limit Popup (too many digits) -->
+<div class="limit-popup-overlay" id="limitPopupOverlay">
+  <div class="limit-popup">
+    <div class="limit-popup-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <circle cx="12" cy="16" r="1" fill="#c0392b" stroke="none"/>
+      </svg>
+    </div>
+    <h3>Maximum Limit Exceeded</h3>
+    <p>A phone number can only contain <strong>10 digits</strong>.<br/>The extra digits have been removed automatically.</p>
+    <div class="limit-popup-footer">
+      <button class="btn btn-ok" onclick="closeLimitPopup()">OK, Got It</button>
+    </div>
+  </div>
+</div>
+
+<!-- Phone Too Short Popup (fewer than 10 digits) -->
+<div class="limit-popup-overlay" id="shortPopupOverlay">
+  <div class="limit-popup">
+    <div class="limit-popup-icon" style="background:#fff8e1;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e67e00" stroke-width="2.2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <circle cx="12" cy="17" r="1" fill="#e67e00" stroke="none"/>
+      </svg>
+    </div>
+    <h3>Invalid Phone Number</h3>
+    <p>You entered <strong id="shortDigitCount">0</strong> digit(s).<br/>
+      A valid phone number must contain exactly <strong>10 digits</strong>.<br/>
+      Please complete the number before saving.</p>
+    <div class="limit-popup-footer">
+      <button class="btn btn-ok" style="background:#e67e00;box-shadow:0 2px 10px rgba(230,126,0,0.3);" onclick="closeShortPopup()">OK, Fix It</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-icon" id="modalHeadIcon">
+        <!-- icon injected by JS -->
+      </div>
+      <div>
+        <h3 id="modalTitle">Checking your details…</h3>
+        <p id="modalSubtitle">Reviewing all fields before saving.</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="check-list" id="checkList">
+        <!-- rows injected by JS -->
+      </div>
+      <div class="modal-summary" id="modalSummary"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-cancel" onclick="closeModal()">Go Back</button>
+      <button class="btn btn-ok" id="modalConfirmBtn" onclick="confirmSave()" style="display:none">Save Details</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✓</span>
+  <span id="toastMsg">Details saved successfully!</span>
+</div>
+
+<script>
+  let savedImageDataURL = null;
+
+  /* ── Country data ── */
+  const COUNTRIES = [
+    { name: 'Afghanistan',            code: '+93',  flag: '🇦🇫' },
+    { name: 'Albania',                code: '+355', flag: '🇦🇱' },
+    { name: 'Algeria',                code: '+213', flag: '🇩🇿' },
+    { name: 'Andorra',                code: '+376', flag: '🇦🇩' },
+    { name: 'Angola',                 code: '+244', flag: '🇦🇴' },
+    { name: 'Argentina',              code: '+54',  flag: '🇦🇷' },
+    { name: 'Armenia',                code: '+374', flag: '🇦🇲' },
+    { name: 'Australia',              code: '+61',  flag: '🇦🇺' },
+    { name: 'Austria',                code: '+43',  flag: '🇦🇹' },
+    { name: 'Azerbaijan',             code: '+994', flag: '🇦🇿' },
+    { name: 'Bahrain',                code: '+973', flag: '🇧🇭' },
+    { name: 'Bangladesh',             code: '+880', flag: '🇧🇩' },
+    { name: 'Belarus',                code: '+375', flag: '🇧🇾' },
+    { name: 'Belgium',                code: '+32',  flag: '🇧🇪' },
+    { name: 'Bolivia',                code: '+591', flag: '🇧🇴' },
+    { name: 'Bosnia & Herzegovina',   code: '+387', flag: '🇧🇦' },
+    { name: 'Brazil',                 code: '+55',  flag: '🇧🇷' },
+    { name: 'Bulgaria',               code: '+359', flag: '🇧🇬' },
+    { name: 'Cambodia',               code: '+855', flag: '🇰🇭' },
+    { name: 'Cameroon',               code: '+237', flag: '🇨🇲' },
+    { name: 'Canada',                 code: '+1',   flag: '🇨🇦' },
+    { name: 'Chile',                  code: '+56',  flag: '🇨🇱' },
+    { name: 'China',                  code: '+86',  flag: '🇨🇳' },
+    { name: 'Colombia',               code: '+57',  flag: '🇨🇴' },
+    { name: 'Croatia',                code: '+385', flag: '🇭🇷' },
+    { name: 'Cuba',                   code: '+53',  flag: '🇨🇺' },
+    { name: 'Cyprus',                 code: '+357', flag: '🇨🇾' },
+    { name: 'Czech Republic',         code: '+420', flag: '🇨🇿' },
+    { name: 'Denmark',                code: '+45',  flag: '🇩🇰' },
+    { name: 'Ecuador',                code: '+593', flag: '🇪🇨' },
+    { name: 'Egypt',                  code: '+20',  flag: '🇪🇬' },
+    { name: 'Estonia',                code: '+372', flag: '🇪🇪' },
+    { name: 'Ethiopia',               code: '+251', flag: '🇪🇹' },
+    { name: 'Finland',                code: '+358', flag: '🇫🇮' },
+    { name: 'France',                 code: '+33',  flag: '🇫🇷' },
+    { name: 'Georgia',                code: '+995', flag: '🇬🇪' },
+    { name: 'Germany',                code: '+49',  flag: '🇩🇪' },
+    { name: 'Ghana',                  code: '+233', flag: '🇬🇭' },
+    { name: 'Greece',                 code: '+30',  flag: '🇬🇷' },
+    { name: 'Guatemala',              code: '+502', flag: '🇬🇹' },
+    { name: 'Hungary',                code: '+36',  flag: '🇭🇺' },
+    { name: 'Iceland',                code: '+354', flag: '🇮🇸' },
+    { name: 'India',                  code: '+91',  flag: '🇮🇳' },
+    { name: 'Indonesia',              code: '+62',  flag: '🇮🇩' },
+    { name: 'Iran',                   code: '+98',  flag: '🇮🇷' },
+    { name: 'Iraq',                   code: '+964', flag: '🇮🇶' },
+    { name: 'Ireland',                code: '+353', flag: '🇮🇪' },
+    { name: 'Israel',                 code: '+972', flag: '🇮🇱' },
+    { name: 'Italy',                  code: '+39',  flag: '🇮🇹' },
+    { name: 'Jamaica',                code: '+1876',flag: '🇯🇲' },
+    { name: 'Japan',                  code: '+81',  flag: '🇯🇵' },
+    { name: 'Jordan',                 code: '+962', flag: '🇯🇴' },
+    { name: 'Kazakhstan',             code: '+7',   flag: '🇰🇿' },
+    { name: 'Kenya',                  code: '+254', flag: '🇰🇪' },
+    { name: 'Kuwait',                 code: '+965', flag: '🇰🇼' },
+    { name: 'Kyrgyzstan',             code: '+996', flag: '🇰🇬' },
+    { name: 'Latvia',                 code: '+371', flag: '🇱🇻' },
+    { name: 'Lebanon',                code: '+961', flag: '🇱🇧' },
+    { name: 'Libya',                  code: '+218', flag: '🇱🇾' },
+    { name: 'Lithuania',              code: '+370', flag: '🇱🇹' },
+    { name: 'Luxembourg',             code: '+352', flag: '🇱🇺' },
+    { name: 'Malaysia',               code: '+60',  flag: '🇲🇾' },
+    { name: 'Maldives',               code: '+960', flag: '🇲🇻' },
+    { name: 'Mexico',                 code: '+52',  flag: '🇲🇽' },
+    { name: 'Moldova',                code: '+373', flag: '🇲🇩' },
+    { name: 'Mongolia',               code: '+976', flag: '🇲🇳' },
+    { name: 'Morocco',                code: '+212', flag: '🇲🇦' },
+    { name: 'Mozambique',             code: '+258', flag: '🇲🇿' },
+    { name: 'Myanmar',                code: '+95',  flag: '🇲🇲' },
+    { name: 'Nepal',                  code: '+977', flag: '🇳🇵' },
+    { name: 'Netherlands',            code: '+31',  flag: '🇳🇱' },
+    { name: 'New Zealand',            code: '+64',  flag: '🇳🇿' },
+    { name: 'Nigeria',                code: '+234', flag: '🇳🇬' },
+    { name: 'North Korea',            code: '+850', flag: '🇰🇵' },
+    { name: 'Norway',                 code: '+47',  flag: '🇳🇴' },
+    { name: 'Oman',                   code: '+968', flag: '🇴🇲' },
+    { name: 'Pakistan',               code: '+92',  flag: '🇵🇰' },
+    { name: 'Palestine',              code: '+970', flag: '🇵🇸' },
+    { name: 'Panama',                 code: '+507', flag: '🇵🇦' },
+    { name: 'Paraguay',               code: '+595', flag: '🇵🇾' },
+    { name: 'Peru',                   code: '+51',  flag: '🇵🇪' },
+    { name: 'Philippines',            code: '+63',  flag: '🇵🇭' },
+    { name: 'Poland',                 code: '+48',  flag: '🇵🇱' },
+    { name: 'Portugal',               code: '+351', flag: '🇵🇹' },
+    { name: 'Qatar',                  code: '+974', flag: '🇶🇦' },
+    { name: 'Romania',                code: '+40',  flag: '🇷🇴' },
+    { name: 'Russia',                 code: '+7',   flag: '🇷🇺' },
+    { name: 'Saudi Arabia',           code: '+966', flag: '🇸🇦' },
+    { name: 'Senegal',                code: '+221', flag: '🇸🇳' },
+    { name: 'Serbia',                 code: '+381', flag: '🇷🇸' },
+    { name: 'Singapore',              code: '+65',  flag: '🇸🇬' },
+    { name: 'Slovakia',               code: '+421', flag: '🇸🇰' },
+    { name: 'Slovenia',               code: '+386', flag: '🇸🇮' },
+    { name: 'Somalia',                code: '+252', flag: '🇸🇴' },
+    { name: 'South Africa',           code: '+27',  flag: '🇿🇦' },
+    { name: 'South Korea',            code: '+82',  flag: '🇰🇷' },
+    { name: 'Spain',                  code: '+34',  flag: '🇪🇸' },
+    { name: 'Sri Lanka',              code: '+94',  flag: '🇱🇰' },
+    { name: 'Sudan',                  code: '+249', flag: '🇸🇩' },
+    { name: 'Sweden',                 code: '+46',  flag: '🇸🇪' },
+    { name: 'Switzerland',            code: '+41',  flag: '🇨🇭' },
+    { name: 'Syria',                  code: '+963', flag: '🇸🇾' },
+    { name: 'Taiwan',                 code: '+886', flag: '🇹🇼' },
+    { name: 'Tajikistan',             code: '+992', flag: '🇹🇯' },
+    { name: 'Tanzania',               code: '+255', flag: '🇹🇿' },
+    { name: 'Thailand',               code: '+66',  flag: '🇹🇭' },
+    { name: 'Tunisia',                code: '+216', flag: '🇹🇳' },
+    { name: 'Turkey',                 code: '+90',  flag: '🇹🇷' },
+    { name: 'Turkmenistan',           code: '+993', flag: '🇹🇲' },
+    { name: 'Uganda',                 code: '+256', flag: '🇺🇬' },
+    { name: 'Ukraine',                code: '+380', flag: '🇺🇦' },
+    { name: 'United Arab Emirates',   code: '+971', flag: '🇦🇪' },
+    { name: 'United Kingdom',         code: '+44',  flag: '🇬🇧' },
+    { name: 'United States',          code: '+1',   flag: '🇺🇸' },
+    { name: 'Uruguay',                code: '+598', flag: '🇺🇾' },
+    { name: 'Uzbekistan',             code: '+998', flag: '🇺🇿' },
+    { name: 'Venezuela',              code: '+58',  flag: '🇻🇪' },
+    { name: 'Vietnam',                code: '+84',  flag: '🇻🇳' },
+    { name: 'Yemen',                  code: '+967', flag: '🇾🇪' },
+    { name: 'Zambia',                 code: '+260', flag: '🇿🇲' },
+    { name: 'Zimbabwe',               code: '+263', flag: '🇿🇼' },
+  ];
+
+  /* ── Default dial code (India) ── */
+  let currentDialCode = '+91';
+
+  /* ── Populate the dial-code dropdown ── */
+  (function populateDialCode() {
+    const sel = document.getElementById('dialCode');
+    COUNTRIES.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.code;
+      opt.textContent = `${c.flag} ${c.code}`;
+      opt.title = c.name;
+      if (c.name === 'India') opt.selected = true;
+      sel.appendChild(opt);
+    });
+  })();
+
+  function updateDialCode() {
+    currentDialCode = document.getElementById('dialCode').value;
+  }
+
+  /* ── Extract the digit portion from the number input ── */
+  function getDigits() {
+    return document.getElementById('phoneNumber').value.replace(/\D/g, '');
+  }
+
+  /* ── Phone: strip non-digits and enforce 10-digit max ── */
+  function checkPhoneLimit(input) {
+    const digits = input.value.replace(/\D/g, '');
+    if (digits.length > 10) {
+      input.value = digits.slice(0, 10);
+      document.getElementById('limitPopupOverlay').classList.add('open');
+    } else {
+      input.value = digits;
+    }
+  }
+
+  /* ── Warn if user leaves the field with fewer than 10 digits ── */
+  function checkPhoneMinimum() {
+    const digits = getDigits();
+    if (digits.length > 0 && digits.length < 10) {
+      document.getElementById('shortDigitCount').textContent = digits.length;
+      document.getElementById('shortPopupOverlay').classList.add('open');
+    }
+  }
+
+  /* ── Populate country code reference table ── */
+  function renderTable(list) {
+    const tbody = document.getElementById('ccTableBody');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="no-results">No countries found.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map((c, i) => `
+      <tr onclick="selectCountryCode('${c.code}')" title="Click to select ${c.name}">
+        <td>${i + 1}</td>
+        <td>${c.flag}</td>
+        <td>${c.name}</td>
+        <td>${c.code}</td>
+      </tr>`).join('');
+  }
+
+  function filterTable(q) {
+    const filtered = COUNTRIES.filter(c =>
+      c.name.toLowerCase().includes(q.toLowerCase()) ||
+      c.code.includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  function selectCountryCode(code) {
+    currentDialCode = code;
+    document.getElementById('dialCode').value = code;
+    document.getElementById('phoneNumber').focus();
+  }
+
+  renderTable(COUNTRIES);
+
+  function closeLimitPopup() {
+    document.getElementById('limitPopupOverlay').classList.remove('open');
+    document.getElementById('phoneNumber').focus();
+  }
+
+  function closeShortPopup() {
+    document.getElementById('shortPopupOverlay').classList.remove('open');
+    document.getElementById('phoneNumber').focus();
+  }
+
+  document.getElementById('limitPopupOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeLimitPopup();
+  });
+
+  document.getElementById('shortPopupOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeShortPopup();
+  });
+
+  /* ── Image preview ── */
+  function previewImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const allowed = ['image/png', 'image/jpeg', 'image/bmp', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      document.getElementById('imageInput').value = '';
+      const errEl = document.getElementById('imageErr');
+      errEl.textContent = 'Invalid format. Please use PNG, JPG, BMP, or WebP.';
+      errEl.style.display = 'block';
+      document.getElementById('avatarPreview').classList.add('invalid');
+      showToast('Only PNG, JPG, BMP, or WebP files are allowed.', false);
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) { showToast('Image must be under 5 MB.', false); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('avatarImg');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('placeholderIcon').style.display = 'none';
+      savedImageDataURL = e.target.result;
+      document.getElementById('avatarPreview').classList.remove('invalid');
+      const errEl = document.getElementById('imageErr');
+      errEl.textContent = 'A profile photo is required.';
+      errEl.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ── Helpers to get full phone ── */
+  function getFullPhone() {
+    const code   = document.getElementById('dialCode').value;
+    const digits = getDigits();
+    return digits ? `${code} ${digits}` : '';
+  }
+
+  /* ── Validation rules ── */
+  const RULES = [
+    {
+      id:    'image',
+      label: 'Profile Photo',
+      test:  () => !!savedImageDataURL,
+      pass:  'Photo uploaded successfully.',
+      fail:  'No valid photo uploaded. Use PNG, JPG, BMP, or WebP (max 5 MB).'
+    },
+    {
+      id:     'name',
+      label:  'Full Name',
+      errId:  'nameErr',
+      test:   v => /^[a-zA-Z\u00C0-\u024F\s'\-]{2,}(\s+[a-zA-Z\u00C0-\u024F\s'\-]{1,})+$/.test(v.trim()),
+      pass:   v => `"${v.trim()}" — looks good.`,
+      fail:   'Please enter both a first and last name.',
+      errMsg: 'Enter your first and last name (e.g. John Smith).'
+    },
+    {
+      id:     'phone',
+      label:  'Contact Number',
+      errId:  'phoneErr',
+      test:   () => /^\d{10}$/.test(getDigits()),
+      pass:   () => `${getFullPhone()} — valid format.`,
+      fail:   'Phone number must be exactly 10 digits.',
+      errMsg: 'Enter exactly 10 digits after the country code.'
+    },
+    {
+      id:     'email',
+      label:  'Email Address',
+      errId:  'emailErr',
+      test:   v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+      pass:   v => `${v.trim()} — valid email.`,
+      fail:   'Email format is invalid.',
+      errMsg: 'Enter a valid email address (e.g. name@example.com).'
+    },
+    {
+      id:     'address',
+      label:  'Postal Address',
+      errId:  'addressErr',
+      test:   v => v.trim().length >= 10,
+      pass:   () => 'Address entered.',
+      fail:   'Address is too short or missing.',
+      errMsg: 'Enter a complete postal address (at least 10 characters).'
+    },
+  ];
+
+  /* ── Run checks ── */
+  function runChecks() {
+    return RULES.map(rule => {
+      const val = (rule.id === 'image' || rule.id === 'phone')
+        ? '' : (document.getElementById(rule.id)?.value || '');
+      const ok = rule.test(val);
+      return { ...rule, ok, val };
+    });
+  }
+
+  /* ── OK button → open validation modal ── */
+  function handleOK() {
+    // Check phone length first — show dedicated popup if under 10 digits
+    const phoneDigits = getDigits();
+    if (phoneDigits.length > 0 && phoneDigits.length < 10) {
+      document.getElementById('shortDigitCount').textContent = phoneDigits.length;
+      document.getElementById('shortPopupOverlay').classList.add('open');
+      return;
+    }
+    const results = runChecks();
+    const allPass = results.every(r => r.ok);
+
+    results.forEach(r => {
+      if (r.id === 'image') {
+        const prev = document.getElementById('avatarPreview');
+        const err  = document.getElementById('imageErr');
+        if (!r.ok) { prev.classList.add('invalid'); err.style.display = 'block'; }
+        else        { prev.classList.remove('invalid'); err.style.display = 'none'; }
+        return;
+      }
+      if (r.id === 'phone') {
+        const wrap = document.querySelector('.phone-wrap');
+        const err  = document.getElementById('phoneErr');
+        if (!r.ok) {
+          wrap.classList.add('invalid');
+          err.textContent = r.errMsg;
+          err.style.display = 'block';
+        } else {
+          wrap.classList.remove('invalid');
+          err.style.display = 'none';
+        }
+        return;
+      }
+      const el  = document.getElementById(r.id);
+      const err = document.getElementById(r.errId);
+      if (!r.ok) {
+        el.classList.add('invalid');
+        err.textContent   = r.errMsg;
+        err.style.display = 'block';
+      } else {
+        el.classList.remove('invalid');
+        err.style.display = 'none';
+      }
+    });
+
+    const list = document.getElementById('checkList');
+    list.innerHTML = results.map(r => `
+      <div class="check-item ${r.ok ? 'pass' : 'fail'}">
+        <div class="check-icon">${r.ok ? '✓' : '✕'}</div>
+        <div class="check-text">
+          <strong>${r.label}</strong>
+          <span>${r.ok ? (typeof r.pass === 'function' ? r.pass(r.val) : r.pass) : r.fail}</span>
+        </div>
+      </div>`).join('');
+
+    const iconEl     = document.getElementById('modalHeadIcon');
+    const titleEl    = document.getElementById('modalTitle');
+    const subtitleEl = document.getElementById('modalSubtitle');
+    const summaryEl  = document.getElementById('modalSummary');
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+    const failCount  = results.filter(r => !r.ok).length;
+
+    if (allPass) {
+      iconEl.innerHTML       = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>`;
+      iconEl.className       = 'modal-head-icon success';
+      titleEl.textContent    = 'All checks passed!';
+      subtitleEl.textContent = 'Your details are complete and ready to save.';
+      summaryEl.className    = 'modal-summary all-good';
+      summaryEl.textContent  = '✓ Everything looks good — click "Save Details" to confirm.';
+      confirmBtn.style.display = 'inline-block';
+    } else {
+      iconEl.innerHTML       = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      iconEl.className       = 'modal-head-icon error';
+      titleEl.textContent    = `${failCount} issue${failCount > 1 ? 's' : ''} found`;
+      subtitleEl.textContent = 'Please correct the items below before saving.';
+      summaryEl.className    = 'modal-summary has-errors';
+      summaryEl.textContent  = `✕ ${failCount} field${failCount > 1 ? 's need' : ' needs'} your attention. Go back and fix them.`;
+      confirmBtn.style.display = 'none';
+    }
+
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  /* ── Confirmed save ── */
+  function confirmSave() {
+    const fullPhone = getFullPhone();
+    const data = {
+      image:   savedImageDataURL || null,
+      name:    document.getElementById('name').value.trim(),
+      phone:   fullPhone,
+      email:   document.getElementById('email').value.trim(),
+      address: document.getElementById('address').value.trim(),
+    };
+    localStorage.setItem('contactFormData', JSON.stringify(data));
+    closeModal();
+
+    document.getElementById('s-name').textContent    = data.name;
+    document.getElementById('s-phone').textContent   = data.phone;
+    document.getElementById('s-email').textContent   = data.email;
+    document.getElementById('s-address').textContent = data.address;
+
+    const thumb = document.getElementById('savedThumb');
+    if (data.image) { thumb.src = data.image; thumb.style.display = 'block'; }
+    else            { thumb.style.display = 'none'; }
+
+    // Load Google Maps embed for the address
+    const encodedAddress = encodeURIComponent(data.address);
+    const mapSrc = `https://www.google.com/maps?q=${encodedAddress}&output=embed`;
+    const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+    document.getElementById('mapFrame').src    = mapSrc;
+    document.getElementById('mapOpenLink').href = mapsLink;
+    document.getElementById('mapSection').style.display = 'block';
+
+    const panel = document.getElementById('savedPanel');
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showToast('Details saved successfully!', true);
+  }
+
+  /* ── Cancel ── */
+  function handleCancel() {
+    if (!confirm('Discard all entered information?')) return;
+    ['name','email','address'].forEach(id => {
+      document.getElementById(id).value = '';
+      document.getElementById(id).classList.remove('invalid');
+    });
+    document.getElementById('phoneNumber').value = '';
+    document.querySelector('.phone-wrap').classList.remove('invalid');
+    document.getElementById('imageInput').value = '';
+    const img = document.getElementById('avatarImg');
+    img.style.display = 'none'; img.src = '';
+    document.getElementById('placeholderIcon').style.display = 'flex';
+    document.getElementById('avatarPreview').classList.remove('invalid');
+    document.getElementById('imageErr').style.display = 'none';
+    savedImageDataURL = null;
+    document.querySelectorAll('.field-error').forEach(e => e.style.display = 'none');
+    document.getElementById('savedPanel').style.display = 'none';
+    document.getElementById('mapFrame').src = '';
+    showToast('Form cleared.', false);
+  }
+
+  /* ── Toast ── */
+  function showToast(msg, success = true) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent  = msg;
+    document.getElementById('toastIcon').textContent = success ? '✓' : '✕';
+    toast.style.background = success ? '#1a1510' : '#c0392b';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  /* ── No auto-restore: users must enter details manually each time ── */
+</script>
+</body>
+</html>
